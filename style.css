@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#0b1b36;color:#fff;font:400 18px/1.5 Saira,system-ui,sans-serif}
+a{color:inherit}main,header,footer{max-width:640px;margin:auto;padding-inline:20px}
+header{padding-top:24px}.tag{color:#e0b93c;font-weight:600;margin:0}
+h1{font:700 40px/1.12 "Saira Condensed",Saira,sans-serif;text-transform:uppercase;margin:4px 0 0;text-wrap:balance}
+.draft{display:inline-block;margin:12px 0 0;padding:4px 10px;border:1px solid #c9a227;border-radius:4px;color:#e0b93c;font-size:15px}
+.vid{margin:20px 0 0;aspect-ratio:16/9;background:#1f3864;border-radius:8px;overflow:hidden;position:relative}
+.vid iframe{width:100%;height:100%;border:0;display:block}
+.vid img{width:100%;height:100%;object-fit:cover;opacity:.45}.vid p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-weight:600;text-align:center;padding:20px}
+.cap{color:#b9c6dd;font-size:15px;margin:8px 0 0}
+h2{font:700 24px/1.2 "Saira Condensed",Saira,sans-serif;color:#e0b93c;margin:36px 0 12px}
+ol{list-style:none;margin:0;padding:0;counter-reset:s}ol li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;padding:9px 0;font-weight:600;font-size:20px;line-height:1.35}
+ol li:before{content:counter(s);color:#e0b93c;font:700 26px/1 "Saira Condensed",sans-serif}
+blockquote{margin:0;padding:18px 20px;border:1.5px solid #c9a227;border-radius:6px;font-style:italic;font-size:20px}
+dl{margin:0}dl div{padding:14px 0;border-top:1px solid #2c4470}dl div:first-child{border-top:0;padding-top:0}
+dt{color:#c5cfe2}dd{margin:4px 0 0;font-weight:600}dd:before{content:"Nên: ";color:#e0b93c}
+footer{padding-block:40px 32px;color:#b9c6dd;font-size:15px}footer a{display:inline-block;padding:10px 0;color:#fff}
+nav a{display:block;padding:14px 0;border-top:1px solid #2c4470;text-decoration:none;font-weight:600;font-size:20px}nav span{display:block;color:#e0b93c;font-size:15px}
+a:focus-visible{outline:3px solid #e0b93c;outline-offset:3px}
