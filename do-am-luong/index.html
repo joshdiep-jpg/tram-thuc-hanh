@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1b36"><title>Đo giọng vừa đủ</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,600;1,400&family=Saira+Condensed:wght@700&display=swap"><link rel="stylesheet" href="../style.css"></head><body><header><p class="tag">Thử thách âm lượng</p><h1>Đo giọng vừa đủ</h1></header>
+<main id="dal">
+<p class="warn" id="zalo" hidden>Anh chị đang mở trong Zalo nên có thể không dùng được micro. Vui lòng bấm dấu <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Safari hoặc Chrome).</p>
+<p class="lead">Người <b>nghe</b> cầm điện thoại, đứng cách người nói khoảng <b>2 mét</b>. Máy so giọng nói với tiếng ồn của phòng, nên kết quả công bằng giữa các loại điện thoại.</p>
+
+<section id="s0"><button id="b0" class="btn">Bắt đầu</button><p class="note">Máy sẽ xin quyền dùng micro. Âm thanh chỉ xử lý ngay trên điện thoại, <b>không ghi âm, không gửi đi đâu</b>.</p></section>
+
+<section id="s1" hidden><h2>Bước 1. Đo tiếng ồn phòng</h2><p>Cả hai giữ yên lặng trong 3 giây.</p><div class="bar"><i id="p1"></i></div></section>
+
+<section id="s2" hidden>
+<h2>Bước 2. Người nói gọi tên người bệnh</h2>
+<p class="cap">Ví dụ: “Dạ, xin mời bác Nguyễn Văn An, sinh năm 1958.”</p>
+<div class="meter"><div class="zones"><span class="z1">Hơi nhỏ</span><span class="z2">Vừa đủ</span><span class="z3">Hơi to</span></div><div class="track"><i id="now"></i><b id="peak"></b></div></div>
+<p class="verdict" id="v">Mời anh chị nói…</p>
+<p class="cap" id="num"></p>
+<button id="b2" class="btn ghost">Đo lại tiếng ồn phòng</button>
+</section>
+
+<p class="err" id="err" hidden></p>
+<details class="how"><summary>Máy tính kết quả thế nào?</summary><p>Máy lấy mức tiếng ồn của phòng làm mốc, rồi so giọng nói với mốc đó. Giọng nổi hơn tiếng ồn khoảng 10 đến 25 đơn vị là vừa đủ để người cách 2 mét nghe rõ mà không giật mình. Đây là số so sánh, không phải số đo decibel chuẩn.</p></details>
+</main>
+<script>
+(()=>{const $=i=>document.getElementById(i);
+if(/Zalo/i.test(navigator.userAgent))$('zalo').hidden=false;
+const LO=10,HI=25,MAX=40;let ctx,an,buf,floor=null,peak=0,peakT=0,sm=-100;
+function lvl(){an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;return 10*Math.log10(s/buf.length+1e-12)}
+function fail(m){$('err').textContent=m;$('err').hidden=false}
+async function start(){try{
+ const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+ an=ctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);ctx.createMediaStreamSource(st).connect(an);
+ $('s0').hidden=true;calib()}catch(e){fail('Chưa mở được micro. Anh chị vui lòng cho phép dùng micro, hoặc mở trang bằng Safari hay Chrome rồi thử lại.')}}
+function calib(){$('s2').hidden=true;$('s1').hidden=false;const v=[],t0=performance.now();
+ (function f(){const t=performance.now()-t0;v.push(lvl());$('p1').style.width=Math.min(100,t/30)+'%';
+  if(t<3000)return requestAnimationFrame(f);v.sort((a,b)=>a-b);floor=v[Math.floor(v.length/2)];peak=0;$('s1').hidden=true;$('s2').hidden=false;loop()})()}
+function loop(){if($('s2').hidden)return;const r=lvl()-floor;sm=r>sm?r:sm*.9+r*.1;const d=Math.max(0,sm),now=performance.now();
+ if(d>peak||now-peakT>2500){peak=d;peakT=now}
+ $('now').style.width=Math.min(100,d/MAX*100)+'%';$('peak').style.left=Math.min(100,peak/MAX*100)+'%';
+ const p=peak;let t,c;if(p<4){t='Mời anh chị nói…';c=''}else if(p<LO){t='Hơi nhỏ, người cách 2 mét khó nghe rõ';c='lo'}else if(p<=HI){t='Vừa đủ. Giữ giọng này nhé!';c='ok'}else{t='Hơi to, người ngồi gần có thể giật mình';c='hi'}
+ $('v').textContent=t;$('v').className='verdict '+c;$('num').textContent=p>=4?'Giọng nổi hơn tiếng ồn phòng: '+Math.round(p)+' (vừa đủ: '+LO+' đến '+HI+')':'';
+ requestAnimationFrame(loop)}
+$('b0').onclick=start;$('b2').onclick=calib;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('b0').disabled=true;fail('Trình duyệt này chưa hỗ trợ micro. Anh chị vui lòng mở trang bằng Safari hoặc Chrome.')}
+})()</script>
+<footer><div class="logos"><span class="ttyt"><img src="../img/logo-ttyt.png" alt="Trung tâm Y tế Vietsovpetro"></span><img class="bw" src="../img/logo-brainwork.png" alt="Brainwork"></div><p class="credit">Ý tưởng và thiết kế bởi Josh.Diệp Minh Nghị</p></footer></body></html>
