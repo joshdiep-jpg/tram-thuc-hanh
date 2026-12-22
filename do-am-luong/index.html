@@ -13,17 +13,21 @@
 <p class="cap">Ví dụ: “Dạ, xin mời bác Nguyễn Văn An, sinh năm 1958.”</p>
 <div class="meter"><div class="zones"><span class="z1">Hơi nhỏ</span><span class="z2">Vừa đủ</span><span class="z3">Hơi to</span></div><div class="track"><i id="now"></i><b id="peak"></b></div></div>
 <p class="verdict" id="v">Mời anh chị nói…</p>
-<p class="cap" id="num"></p>
+<p class="db" id="db"></p><p class="cap" id="num"></p>
+<button id="bs" class="btn">Chốt kết quả lần 1</button>
+<p class="cap">Nói xong một lần, bấm nút trên để chốt. Máy lấy mức cao nhất của lần nói đó và giữ lại để anh chị chép vào sổ tay.</p>
+<ol class="res" id="res"></ol>
 <button id="b2" class="btn ghost">Đo lại tiếng ồn phòng</button>
 </section>
 
 <p class="err" id="err" hidden></p>
-<details class="how"><summary>Máy tính kết quả thế nào?</summary><p>Máy lấy mức tiếng ồn của phòng làm mốc, rồi so giọng nói với mốc đó. Giọng nổi hơn tiếng ồn khoảng 10 đến 25 đơn vị là vừa đủ để người cách 2 mét nghe rõ mà không giật mình. Đây là số so sánh, không phải số đo decibel chuẩn.</p></details>
+<details class="how" id="cal"><summary>Chỉnh số dB theo máy đo chuẩn (dành cho giảng viên)</summary><p>Đặt điện thoại này cạnh máy đã cài NIOSH SLM hoặc Decibel X. Một người nói đều giọng, rồi bấm − hoặc + cho đến khi số trên trang này khớp với máy kia. Mức chỉnh được lưu trên điện thoại này.</p><p class="calrow"><button id="cm" class="btn ghost">− 1 dB</button><span id="cv">0</span><button id="cp" class="btn ghost">+ 1 dB</button></p></details>
+<details class="how"><summary>Máy tính kết quả thế nào?</summary><p>Máy lấy mức tiếng ồn của phòng làm mốc, rồi so giọng nói với mốc đó. Giọng nổi hơn tiếng ồn khoảng 10 đến 25 đơn vị là vừa đủ để người cách 2 mét nghe rõ mà không giật mình. Số "khoảng … dB" chỉ là ước lượng, vì micro mỗi máy nhạy khác nhau. Để tham khảo: giọng nói bình thường đo cách 2 mét vào khoảng 54 đến 56 dB, giọng hơi nâng cao khoảng 60 đến 62 dB.</p></details>
 </main>
 <script>
 (()=>{const $=i=>document.getElementById(i);
 if(/Zalo/i.test(navigator.userAgent))$('zalo').hidden=false;
-const LO=10,HI=25,MAX=40;let ctx,an,buf,floor=null,peak=0,peakT=0,sm=-100;
+const LO=10,HI=25,MAX=40;let ctx,an,buf,floor=null,peak=0,peakT=0,sm=-100;let best=0,res=[];const BASE=100;let adj=+(localStorage.getItem("dal-adj")||0);const db=x=>Math.round(x+BASE+adj);function showAdj(){$("cv").textContent=(adj>0?"+":"")+adj+" dB"}showAdj();$("cm").onclick=()=>{adj--;localStorage.setItem("dal-adj",adj);showAdj()};$("cp").onclick=()=>{adj++;localStorage.setItem("dal-adj",adj);showAdj()};
 function lvl(){an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;return 10*Math.log10(s/buf.length+1e-12)}
 function fail(m){$('err').textContent=m;$('err').hidden=false}
 async function start(){try{
@@ -35,11 +39,14 @@ function calib(){$('s2').hidden=true;$('s1').hidden=false;const v=[],t0=performa
  (function f(){const t=performance.now()-t0;v.push(lvl());$('p1').style.width=Math.min(100,t/30)+'%';
   if(t<3000)return requestAnimationFrame(f);v.sort((a,b)=>a-b);floor=v[Math.floor(v.length/2)];peak=0;$('s1').hidden=true;$('s2').hidden=false;loop()})()}
 function loop(){if($('s2').hidden)return;const r=lvl()-floor;sm=r>sm?r:sm*.9+r*.1;const d=Math.max(0,sm),now=performance.now();
- if(d>peak||now-peakT>2500){peak=d;peakT=now}
+ if(d>peak||now-peakT>2500){peak=d;peakT=now}if(d>best)best=d;
  $('now').style.width=Math.min(100,d/MAX*100)+'%';$('peak').style.left=Math.min(100,peak/MAX*100)+'%';
  const p=peak;let t,c;if(p<4){t='Mời anh chị nói…';c=''}else if(p<LO){t='Hơi nhỏ, người cách 2 mét khó nghe rõ';c='lo'}else if(p<=HI){t='Vừa đủ. Giữ giọng này nhé!';c='ok'}else{t='Hơi to, người ngồi gần có thể giật mình';c='hi'}
- $('v').textContent=t;$('v').className='verdict '+c;$('num').textContent=p>=4?'Giọng nổi hơn tiếng ồn phòng: '+Math.round(p)+' (vừa đủ: '+LO+' đến '+HI+')':'';
+ $('v').textContent=t;$('v').className='verdict '+c;$('db').textContent=p>=4?'Khoảng '+db(floor+p)+' dB':'Tiếng ồn phòng: khoảng '+db(floor)+' dB';$('num').textContent=p>=4?'Tiếng ồn phòng khoảng '+db(floor)+' dB. ':'';$('num').textContent+=p>=4?'Giọng nổi hơn tiếng ồn phòng: '+Math.round(p)+' (vừa đủ: '+LO+' đến '+HI+')':'';
  requestAnimationFrame(loop)}
+function verdict(x){return x<LO?'Hơi nhỏ':x<=HI?'Vừa đủ':'Hơi to'}
+function draw(){$('res').innerHTML=res.map((r,i)=>'<li><span>Lần '+(i+1)+'</span><b>'+r.db+' dB</b><em class="'+r.c+'">'+r.v+'</em></li>').join('');$('bs').textContent=res.length>=3?'Đo lại từ đầu':'Chốt kết quả lần '+(res.length+1)}
+$('bs').onclick=()=>{if(res.length>=3){res=[];best=0;draw();return}if(best<4){$('v').textContent='Máy chưa nghe thấy giọng nói, anh chị nói lại nhé.';return}const v=verdict(best);res.push({db:db(floor+best),v,c:v=='Vừa đủ'?'ok':v=='Hơi nhỏ'?'lo':'hi'});best=0;draw()};
 $('b0').onclick=start;$('b2').onclick=calib;
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('b0').disabled=true;fail('Trình duyệt này chưa hỗ trợ micro. Anh chị vui lòng mở trang bằng Safari hoặc Chrome.')}
 })()</script>
