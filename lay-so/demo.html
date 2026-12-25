@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Trình diễn lấy số thứ tự</title><link rel="stylesheet" href="style.css">
+<style>
+.mo{background:var(--xanh);color:#fff}.mo>div{max-width:1160px;margin:auto;padding:34px 20px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,340px);gap:44px;align-items:center}
+.mo h1{font-size:clamp(36px,4.4vw,56px);text-wrap:balance;font-weight:800}.mo p{font-size:20px;max-width:34em}
+.the{background:#fff;color:var(--chu);border-radius:14px;padding:16px;text-align:center}.the svg{width:100%;height:auto;display:block}.the b{font:700 25px 'Saira Condensed',sans-serif;color:var(--xanh)}
+main{max-width:1160px;margin:auto;padding:30px 20px 50px}main h2{font-size:34px;margin-bottom:14px}
+.man{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:38px}.man a{min-height:0;padding:18px;flex-direction:column;align-items:start;text-align:left;gap:4px;font-weight:400;color:var(--chu);justify-content:start}.man b{font:700 25px/1.1 'Saira Condensed',sans-serif;color:var(--xanh)}.man a:hover{background:var(--nhat)}
+ol{padding-left:26px;max-width:52em}li{padding:6px 0 6px 6px}li::marker{font-weight:700;color:var(--xanh)}
+@media(max-width:820px){.mo>div{grid-template-columns:minmax(0,1fr);gap:20px}.the{max-width:300px}.man{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<div class="demo">Bản trình diễn, dữ liệu giả lập. Đây chưa phải hệ thống chính thức của cơ sở y tế nào.</div>
+<section class="mo"><div><div><h1>Quét mã, nhận số, chờ đúng quầy</h1><p>Người bệnh lấy số bằng điện thoại, không cần cài ứng dụng. Nhân viên điều phối thấy toàn bộ hàng chờ của 9 quầy và chuyển người bệnh sang quầy phù hợp khi cần.</p><span class="mang"></span></div><div class="the"><div id="qr"></div><b>Quét mã để lấy số</b></div></div></section>
+<main><h2>Bốn màn hình</h2><div class="man">
+<a class="nut" href="./" target="_blank"><b>Người bệnh</b>Lấy số và theo dõi lượt trên điện thoại</a><a class="nut" href="dieu-phoi.html" target="_blank"><b>Điều phối</b>Xem 9 quầy, chuyển quầy, đóng mở quầy</a><a class="nut" href="quay.html" target="_blank"><b>Quầy gọi số</b>Gọi số, gọi lại, chuyển thủ tục tiếp theo</a><a class="nut" href="bang.html" target="_blank"><b>Bảng gọi số</b>Chiếu lên TV tại khu tiếp nhận</a></div>
+<h2>Trình diễn trong 5 phút</h2><ol>
+<li>Mở màn hình <b>Điều phối</b>, bấm “Đặt lại từ đầu”, rồi bấm “Thêm 18 lượt mẫu” để có hàng chờ giả lập.</li>
+<li>Mở <b>Bảng gọi số</b> trên TV hoặc cửa sổ thứ hai, bấm “Bật chuông và giọng đọc”.</li>
+<li>Mời người xem quét mã phía trên, chọn “Thanh toán viện phí”, bấm “Điền tên mẫu” và lấy số. Số mới xuất hiện ngay trên màn hình Điều phối.</li>
+<li>Trên màn hình <b>Điều phối</b>, bấm “Tạm đóng” quầy đang có số của người xem. Người chờ được chuyển sang quầy thu ngân còn lại và điện thoại tự báo quầy mới.</li>
+<li>Mở <b>Quầy gọi số</b>, chọn quầy đó và gọi đến số của người xem. Bảng đọc số, điện thoại chuyển sang màu đỏ.</li></ol></main>
+<script src="lib/mqtt-5.14.1.min.js"></script><script src="lib/qrcode-1.4.4.js"></script><script src="app.js"></script>
+<script>{ trangThaiMang($('.mang')); veQR($('#qr'), URL_LAY_SO); moKetNoi(); }</script></body></html>

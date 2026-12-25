@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap');
+:root{--xanh:#1f2a86;--xanh2:#141c5e;--nen:#fff;--vien:#cfd3e6;--nhat:#eef0fa;--chu:#161a35;--phu:#555b7a;--do:#c8202f;--go:#6b2a1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--nen);color:var(--chu);font:17px/1.5 Saira,Roboto,system-ui,sans-serif}
+h1,h2,h3,.so{font-family:'Saira Condensed','Saira',sans-serif;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button,.nut{min-height:46px;padding:9px 16px;border:1.5px solid var(--xanh);border-radius:8px;background:#fff;color:var(--xanh);font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.chinh,.nut.chinh{background:var(--xanh);color:#fff}
+button.do{border-color:var(--do);color:var(--do)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+input,select{width:100%;min-height:50px;padding:10px 12px;border:1.5px solid #8b91b5;border-radius:8px;background:#fff;font-size:17px}
+label{font-weight:600;display:block}
+label span{font-weight:400;color:var(--phu)}
+.tron{display:inline-grid;place-items:center;flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--xanh);color:#fff;font-family:'Saira Condensed',sans-serif;font-weight:800;line-height:1}
+.dau{background:var(--xanh);color:#fff}
+.dau .trong{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 20px}
+.dau h1{font-size:28px}
+.day{margin-left:auto}
+.mang{font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.mang::before{content:'';width:10px;height:10px;border-radius:50%;background:#f2a900}.mang.ok::before{background:#5be08a}
+.demo{background:#f2a900;color:#221700;font-size:14px;font-weight:600;padding:5px 20px}
+.uu{display:inline-block;background:var(--do);color:#fff;border-radius:4px;padding:0 7px;font-size:13px;font-weight:600}
+dialog{border:0;border-radius:12px;padding:22px;width:min(560px,94vw);color:var(--chu)}dialog::backdrop{background:#0a0e33aa}
+dialog h2{font-size:28px}
+[hidden]{display:none!important}

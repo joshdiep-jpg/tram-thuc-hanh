@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Điều phối hàng chờ (bản trình diễn)</title><link rel="stylesheet" href="style.css">
+<style>
+.dau button{min-height:42px;background:transparent;border-color:#ffffff88;color:#fff}.dau button.chinh{background:#fff;color:var(--xanh)}
+.tong{display:flex;flex-wrap:wrap;gap:6px 34px;padding:12px 20px;background:var(--nhat);align-items:baseline}
+.tong b{font:700 32px/1 'Saira Condensed',sans-serif;color:var(--xanh);margin-right:7px}
+#goiy{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 20px;background:#fff3d1}
+#cho0{padding:12px 20px;background:#fdecee}#cho0 .the{display:inline-block;margin:6px 8px 0 0;min-width:140px}
+#quay{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-bottom:1px solid var(--vien);min-height:62vh}
+@media(max-width:1180px){#quay{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));min-height:0}.cot{border-bottom:1px solid var(--vien);padding-bottom:18px!important}}
+.cot{padding:14px 9px;border-right:1px solid var(--vien)}
+.cot.keo{background:#fff3d1}.cot.dong{background:#ececf1}
+.cot header{text-align:center;min-height:118px}
+.cot header .tron{font-size:29px}.dong .tron{background:#80849c}
+.cot h2{font-size:20px;margin-top:7px}.gd{font-size:13px;color:var(--go);display:block}
+.cot .mo{width:100%;min-height:44px;font-size:14px;padding:4px}
+.nay{text-align:center;margin:10px 0;padding:7px 2px;background:var(--xanh);color:#fff;border-radius:8px;font-size:14px}.nay b{display:block;font:800 29px/1.05 'Saira Condensed',sans-serif}
+.nay.khong{background:transparent;color:var(--phu);box-shadow:inset 0 0 0 1px var(--vien)}.nay.khong b{color:#a5a9c2}
+.dem{font-size:14px;color:var(--phu);margin:0 0 6px;text-align:center}
+.the{display:block;width:100%;text-align:left;border:1.5px solid var(--vien);padding:6px 9px;margin-bottom:7px;color:var(--chu);font-weight:400;font-size:14px;line-height:1.3;cursor:grab}
+.the b{font:700 23px/1.1 'Saira Condensed',sans-serif;color:var(--xanh);display:block}
+.the.ut{border-color:var(--do)}
+.chon{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 18px}.chon button{flex-direction:column;gap:0;font-size:14px;line-height:1.2;padding:8px 4px;justify-content:start}.chon button b{font-size:22px}
+.hang{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+#them .o{margin:12px 0}
+.cd{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:12px 0;border-top:1px solid var(--vien)}.cd .ck{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 14px}.cd label{font-weight:400;font-size:15px;display:flex;align-items:center;gap:6px;min-height:36px}.cd input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--xanh)}
+</style></head><body>
+<div class="demo">Bản trình diễn, dữ liệu giả lập</div>
+<header class="dau"><div class="trong"><h1>Điều phối hàng chờ</h1><span class="mang"></span>
+<span class="day"></span><button class="chinh" id="mThem">Lấy số giúp người bệnh</button><button id="mCd">Phân công quầy</button><button id="mau">Thêm 18 lượt mẫu</button><button id="lai">Đặt lại từ đầu</button></div></header>
+<div class="tong" id="tong"></div>
+<div id="goiy" hidden></div><div id="cho0" hidden></div>
+<main id="quay"></main>
+<dialog id="ct"></dialog>
+<dialog id="them"><h2>Lấy số giúp người bệnh</h2><p>Dành cho người lớn tuổi, người không có điện thoại thông minh hoặc điện thoại hết pin.</p>
+<form id="fThem" autocomplete="off"><div class="o"><label for="tdv">Thủ tục</label><select id="tdv"></select></div><div class="o"><label for="tten">Họ và tên</label><input id="tten" maxlength="60" required></div><div class="o"><label for="tns">Năm sinh</label><input id="tns" inputmode="numeric" pattern="(19|20)[0-9]{2}" maxlength="4" required></div><div class="o"><label for="tut">Diện ưu tiên</label><select id="tut"><option value="">Không</option></select></div>
+<p id="kq" role="status"></p><div class="hang"><button class="chinh">Cấp số</button><button type="button" data-dong>Đóng</button></div></form></dialog>
+<dialog id="cd"><h2>Phân công quầy</h2><p>Mỗi quầy có thể nhận nhiều loại thủ tục. Người đến sau sẽ được tự động xếp vào quầy phù hợp đang ít người chờ nhất.</p><form id="fCd"></form></dialog>
+<script src="lib/mqtt-5.14.1.min.js"></script><script src="app.js"></script>
+<script>
+{
+trangThaiMang($('.mang'));
+$('#tdv').innerHTML = Object.entries(DICH_VU).map(([k, d]) => `<option value="${k}">${d.ten}</option>`).join('');
+$('#tut').insertAdjacentHTML('beforeend', UU_TIEN.map(u => `<option>${u}</option>`).join(''));
+const the = t => `<button class="the ${t.ut ? 'ut' : ''}" draggable="true" data-id="${t.id}"><b>${maSo(t)}</b>${esc(t.ten)}${t.ut ? '<br><span class="uu">Ưu tiên</span>' : ''}</button>`;
+let mo = null, gy = null;
+function hien() {
+  const v = ve(), n = s => v.filter(t => t.st === s).length;
+  $('#tong').innerHTML = [[n('cho'), 'đang chờ'], [n('goi'), 'đang phục vụ'], [n('xong'), 'đã hoàn tất'], [n('vang'), 'qua lượt'], [v.filter(t => t.ut && t.st === 'cho').length, 'ưu tiên đang chờ']].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join('');
+  gy = goiYCanBang(); $('#goiy').hidden = !gy;
+  if (gy) $('#goiy').innerHTML = `<span>Quầy ${gy.a} đang có ${gy.na} người chờ, quầy ${gy.b} có ${gy.nb} người.</span><button data-can>Chuyển ${gy.ds.length} người sang quầy ${gy.b}</button>`;
+  const h0 = hangCho(0); $('#cho0').hidden = !h0.length;
+  $('#cho0').innerHTML = `<b>${h0.length} người chưa có quầy phục vụ.</b> Bấm vào từng số để xếp quầy, hoặc mở lại quầy phù hợp.<br>` + h0.map(the).join('');
+  $('#quay').innerHTML = SO_QUAY.map(q => {
+    const c = quay()[q], h = hangCho(q), g = dangGoi(q);
+    return `<section class="cot ${c.dong ? 'dong' : ''}" data-q="${q}"><header><span class="tron">${q}</span><h2>${esc(c.ten)}</h2>${c.gd ? '<span class="gd">Tên giả định</span>' : ''}</header>
+    <button class="mo" data-mo="${q}">${c.dong ? 'Mở lại quầy' : 'Tạm đóng'}</button>
+    <div class="nay ${g ? '' : 'khong'}"><b>${g ? maSo(g) : 'Trống'}</b>${g ? 'đang phục vụ' : c.dong ? 'quầy tạm đóng' : 'chưa gọi số'}</div>
+    <p class="dem">${h.length} người chờ</p>${h.map(the).join('')}</section>`;
+  }).join('');
+  if (mo) chiTiet();
+}
+function chiTiet() {
+  const t = lay(mo); if (!t || t.st !== 'cho') { $('#ct').close(); return; }
+  $('#ct').innerHTML = `<h2>${maSo(t)}, ${esc(t.ten)}</h2><p>Sinh năm ${esc(t.ns)}. ${DICH_VU[t.dv].ten}.${t.ut ? ` <span class="uu">${esc(t.ut)}</span>` : ''}</p>
+  <b>Chuyển sang quầy</b><div class="chon">${SO_QUAY.map(q => `<button data-toi="${q}" ${quay()[q].dong || q === t.q ? 'disabled' : ''} class="${quay()[q].dv.includes(t.dv) ? 'chinh' : ''}"><b>${q}</b>${esc(quay()[q].ten)}<span>${hangCho(q).length} người chờ</span></button>`).join('')}</div>
+  <p style="font-size:15px;color:var(--phu)">Quầy tô xanh đậm là quầy đang nhận loại thủ tục này.</p>
+  <div class="hang"><button data-ut>${t.ut ? 'Bỏ ưu tiên' : 'Đánh dấu ưu tiên'}</button><button data-huy class="do">Hủy lượt</button><button data-dong>Đóng</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, t = mo && lay(mo);
+  if (d.id) { mo = d.id; chiTiet(); if (!$('#ct').open) $('#ct').showModal(); }
+  else if (d.mo) dongMo(+d.mo);
+  else if ('can' in d && gy) gy.ds.forEach(x => chuyen(x, gy.b));
+  else if (d.toi && t) { chuyen(t, +d.toi); $('#ct').close(); }
+  else if ('ut' in d && t) ghi({ ...t, ut: t.ut ? '' : 'Nhân viên xác nhận ưu tiên' });
+  else if ('huy' in d && t) ghi({ ...t, st: 'huy' });
+  else if ('dong' in d) b.closest('dialog').close();
+});
+$('#ct').addEventListener('close', () => mo = null);
+let keo = null;
+document.addEventListener('dragstart', e => { keo = e.target.dataset?.id; e.dataTransfer.setData('text/plain', keo || ''); });
+$('#quay').addEventListener('dragover', e => { const c = e.target.closest('.cot'); if (c && !c.classList.contains('dong')) { e.preventDefault(); document.querySelectorAll('.keo').forEach(x => x !== c && x.classList.remove('keo')); c.classList.add('keo'); } });
+$('#quay').addEventListener('drop', e => { e.preventDefault(); const c = e.target.closest('.cot'), t = keo && lay(keo); if (c && t) chuyen(t, +c.dataset.q); });
+document.addEventListener('dragend', () => { keo = null; document.querySelectorAll('.keo').forEach(x => x.classList.remove('keo')); });
+$('#mThem').onclick = () => { $('#kq').textContent = ''; $('#them').showModal(); };
+$('#fThem').onsubmit = e => {
+  e.preventDefault(); const id = taoSo({ dv: $('#tdv').value, ten: $('#tten').value, ns: $('#tns').value, ut: $('#tut').value, nguon: 'quay' }), t = KHO.get(id);
+  $('#kq').innerHTML = `Số của người bệnh là <b>${maSo(t)}</b>, ${t.q ? 'chờ tại quầy ' + t.q : 'chưa có quầy phục vụ'}.`; $('#tten').value = $('#tns').value = '';
+};
+$('#mCd').onclick = () => {
+  $('#fCd').innerHTML = SO_QUAY.map(q => `<div class="cd"><span class="tron" style="font-size:19px;align-self:center">${q}</span><input aria-label="Tên quầy ${q}" name="t${q}" maxlength="40" required value="${esc(quay()[q].ten)}"><div class="ck">${Object.entries(DICH_VU).map(([k, d]) => `<label><input type="checkbox" name="d${q}" value="${k}" ${quay()[q].dv.includes(k) ? 'checked' : ''}>${d.ten}</label>`).join('')}</div></div>`).join('') + '<div class="hang"><button class="chinh">Lưu phân công</button><button type="button" data-dong>Đóng</button></div>';
+  $('#cd').showModal();
+};
+$('#fCd').onsubmit = e => {
+  e.preventDefault(); const f = new FormData(e.target), ds = structuredClone(quay());
+  SO_QUAY.forEach(q => { const ten = f.get('t' + q).trim(); if (ten !== ds[q].ten) delete ds[q].gd; ds[q].ten = ten; ds[q].dv = f.getAll('d' + q); });
+  ghi({ id: 'quay', ds }); $('#cd').close();
+};
+$('#mau').onclick = duLieuMau;
+let xn = 0; $('#lai').onclick = () => {
+  if (Date.now() - xn > 4000) { xn = Date.now(); $('#lai').textContent = 'Bấm lần nữa để xóa hết'; setTimeout(() => $('#lai').textContent = 'Đặt lại từ đầu', 4000); return; }
+  xn = 0; $('#lai').textContent = 'Đặt lại từ đầu'; datLai();
+};
+nghe.push(() => { if (!keo) hien(); }); document.addEventListener('dragend', hien); moKetNoi(); hien();
+}
+</script></body></html>

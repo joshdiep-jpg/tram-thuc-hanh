@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Bảng gọi số (bản trình diễn)</title><link rel="stylesheet" href="style.css">
+<style>
+body{background:var(--xanh2);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+.tren{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,21vw,360px);flex:1}
+#moi{background:var(--xanh);padding:2vw 3vw;display:flex;flex-direction:column;justify-content:center}
+#moi.nhay{animation:n .8s 4}@keyframes n{50%{background:var(--do)}}@media(prefers-reduced-motion:reduce){#moi.nhay{animation:none}}
+#moi p{margin:0;font-size:clamp(20px,2.3vw,40px)}
+#moi .so{font-size:clamp(90px,min(16vw,36vh),330px);font-weight:800}
+#moi .toi{display:flex;align-items:center;gap:.4em;font-size:clamp(30px,4.6vw,88px);font-weight:700;font-family:'Saira Condensed',sans-serif;line-height:1.1}
+.toi .tron{background:#fff;color:var(--xanh)}
+.qr{background:#fff;color:var(--chu);padding:1.6vw;text-align:center;display:flex;flex-direction:column;justify-content:center;font-size:clamp(15px,1.35vw,24px);line-height:1.35}.qr svg{width:100%;height:auto;display:block}.qr h2{font-size:1.7em;color:var(--xanh);margin-bottom:.3em}
+#luoi{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+#luoi div{text-align:center;padding:1.1vw .3vw 1.3vw;border-left:1px solid #ffffff2b;font-size:clamp(13px,1.05vw,20px);line-height:1.2}
+#luoi .tron{background:#fff;color:var(--xanh2);font-size:clamp(20px,2vw,38px)}#luoi .dong{opacity:.45}
+#luoi .so{font-size:clamp(26px,3.6vw,70px);font-weight:800;margin:.2em 0;color:#ffd257}
+@media(max-width:800px){.tren{grid-template-columns:minmax(0,1fr)}.qr{display:none}#luoi{grid-template-columns:repeat(3,1fr)}}
+.chan{display:flex;gap:18px;align-items:center;padding:8px 20px;font-size:15px}.chan button{min-height:44px}
+</style></head><body>
+<div class="demo">Bản trình diễn, dữ liệu giả lập</div>
+<div class="tren"><section id="moi" aria-live="polite"></section><aside class="qr"><h2>Quét mã để lấy số</h2><div id="qr"></div>Người bệnh không có điện thoại thông minh xin báo nhân viên để được lấy số giúp.</aside></div>
+<section id="luoi"></section>
+<div class="chan"><span class="mang"></span><span id="giong"></span><button class="day" id="am">Bật chuông và giọng đọc</button></div>
+<script src="lib/mqtt-5.14.1.min.js"></script><script src="lib/qrcode-1.4.4.js"></script><script src="app.js"></script>
+<script>
+{
+trangThaiMang($('.mang')); veQR($('#qr'), URL_LAY_SO);
+let bat = false, dau = true, hang = [], ban = false; const daGoi = new Set();
+const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'], CHU = { A: 'a', B: 'bê', C: 'xê', D: 'đê', E: 'e', F: 'ép', G: 'gờ', H: 'hát' };
+const giong = () => self.speechSynthesis?.getVoices().find(v => /^vi/i.test(v.lang));
+const nghi = ms => new Promise(r => setTimeout(r, ms));
+const doc = cau => new Promise(r => { const g = giong(); if (!g) return r(); const u = new SpeechSynthesisUtterance(cau); u.voice = g; u.lang = 'vi-VN'; u.rate = .9; u.onend = u.onerror = r; setTimeout(r, 12000); speechSynthesis.speak(u); });
+async function chay() {
+  if (ban) return; ban = true;
+  while (hang.length) {
+    const t = hang.shift(), nay = lay(t.id); if (nay?.st !== 'goi' || nay.gseq !== t.gseq) continue; // đã phục vụ xong thì không đọc nữa
+    to(t); const m = $('#moi'); m.classList.remove('nhay'); void m.offsetWidth; m.classList.add('nhay');
+    if (bat) { chuong(); await nghi(1100); await doc(`Kính mời số ${CHU[t.dv]}, ${[...String(t.so).padStart(3, '0')].map(x => SO[x]).join(' ')}, đến quầy số ${SO[t.q]}.`); }
+    await nghi(bat ? 700 : 2500);
+  }
+  ban = false; hien();
+}
+function to(t) { $('#moi').innerHTML = t ? `<p>Kính mời</p><div class="so">${maSo(t)}</div><p>${esc(tenChe(t.ten))}</p><div class="toi">đến quầy số <span class="tron">${t.q}</span></div>` : '<p>Xin kính chào quý khách</p><div class="toi">Quý khách vui lòng quét mã để lấy số thứ tự</div>'; }
+function hien() {
+  const g = ve().filter(t => t.st === 'goi').sort((a, b) => a.gseq - b.gseq);
+  for (const t of g) { const k = t.id + '/' + t.gseq; if (!daGoi.has(k)) { daGoi.add(k); if (!dau) hang.push(t); } }
+  if (hang.length) chay(); else if (!ban) to(g.at(-1));
+  $('#luoi').innerHTML = SO_QUAY.map(q => { const c = quay()[q], x = dangGoi(q); return `<div class="${c.dong ? 'dong' : ''}"><span class="tron">${q}</span><div class="so" style="border:0;padding:0">${x ? maSo(x) : '–'}</div>${c.dong ? 'Tạm đóng' : esc(c.ten)}</div>`; }).join('');
+  $('#giong').textContent = !bat ? '' : giong() ? 'Đang bật chuông và giọng đọc' : 'Đang bật chuông. Máy này chưa có giọng đọc tiếng Việt.';
+}
+$('#am').onclick = () => { bat = !bat; $('#am').textContent = bat ? 'Tắt âm thanh' : 'Bật chuông và giọng đọc'; if (bat) { chuong(); doc('Đã bật giọng đọc.'); } hien(); };
+self.speechSynthesis?.addEventListener?.('voiceschanged', hien);
+nghe.push(hien); moKetNoi(); hien();
+const mo = setInterval(() => { if (ketNoi.sanSang) { clearInterval(mo); setTimeout(() => { dau = false; }, 300); } }, 200);
+}
+</script></body></html>
