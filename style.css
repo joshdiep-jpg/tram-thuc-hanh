@@ -4,7 +4,7 @@ header{padding-top:24px}.tag{color:#e0b93c;font-weight:600;margin:0}
 h1{font:700 40px/1.12 "Saira Condensed",Saira,sans-serif;text-transform:uppercase;margin:4px 0 0;text-wrap:balance}
 .draft{display:inline-block;margin:12px 0 0;padding:4px 10px;border:1px solid #c9a227;border-radius:4px;color:#e0b93c;font-size:15px}
 .vid{margin:20px 0 0;aspect-ratio:16/9;background:#1f3864;border-radius:8px;overflow:hidden;position:relative}
-.vid iframe{width:100%;height:100%;border:0;display:block}
+.vid iframe{width:100%;height:100%;border:0;display:block}.vid:fullscreen{border-radius:0;aspect-ratio:auto;background:#000}.vid:-webkit-full-screen{border-radius:0;background:#000}.ytgo{all:unset;cursor:pointer;display:block;width:100%;height:100%;position:relative}.ytgo img{width:100%;height:100%;object-fit:cover;opacity:.75}.ytgo span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 22px;border-radius:40px;background:#e0b93c;color:#0b1b36;font-weight:700;font-size:20px;white-space:nowrap}.ytgo:focus-visible{outline:3px solid #e0b93c;outline-offset:-3px}
 .vid img{width:100%;height:100%;object-fit:cover;opacity:.45}.vid p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-weight:600;text-align:center;padding:20px}
 .cap{color:#b9c6dd;font-size:15px;margin:8px 0 0}
 h2{font:700 24px/1.2 "Saira Condensed",Saira,sans-serif;color:#e0b93c;margin:36px 0 12px}
