@@ -32,12 +32,14 @@ const tenChe = ten => { const p = String(ten).trim().split(/\s+/); return p.leng
 const ngay = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).replaceAll('-', '');
 const thuMay = ['localhost', '127.0.0.1'].includes(location.hostname);
 const GOC = `lay-so-demo-q9v4/${ngay}/`;
-const MAY_CHU = thuMay ? ['ws://localhost:1884'] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const MAY_CHU = thuMay ? ['ws://localhost:1884'] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const KHO = new Map();
 const nghe = [];
 const ketNoi = { noi: 0, sanSang: false };
 const kenh = 'BroadcastChannel' in self ? new BroadcastChannel(GOC) : null;
 const khach = [];
+const LA_NHAN_VIEN = /(dieu-phoi|quay|bang)/.test(location.pathname.split('/').pop());
+const cuaMay = new Set();
 
 const hopLe = r => {
   if (!r || typeof r !== 'object' || typeof r.id !== 'string' || !/^[a-z0-9-]{2,24}$/.test(r.id) || !Number.isInteger(r.v) || !Number.isFinite(r.ts)) return false;
@@ -59,9 +61,11 @@ const phat = (c, r) => c.publish(GOC + r.id, JSON.stringify(r), { retain: true, 
 function ghi(r) {
   const moi = { ...r, v: (KHO.get(r.id)?.v || 0) + 1, ts: Date.now() };
   if (!nhan(moi)) return;
+  cuaMay.add(r.id);
   kenh?.postMessage(moi);
   khach.forEach(c => c.connected && phat(c, moi));
 }
+const MAY = Math.random().toString(36).slice(2);
 function moKetNoi() {
   try { JSON.parse(localStorage.getItem(GOC) || '[]').forEach(nhan); } catch {}
   if (kenh) kenh.onmessage = e => nhan(e.data);
@@ -69,19 +73,30 @@ function moKetNoi() {
     const c = mqtt.connect(u, { protocolVersion: thuMay ? 4 : 5, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30 });
     khach.push(c);
     const dem = () => { ketNoi.noi = khach.filter(x => x.connected).length; baoDoi(); };
+    const xong = () => { if (!ketNoi.sanSang) { ketNoi.sanSang = true; baoDoi(); } };
     c.on('connect', () => c.subscribe(GOC + '+', { qos: 1 }, loi => {
       dem();
       if (loi) return;
-      const da = new Map(); c._da = da;
-      // Chờ nhận dữ liệu đang có rồi bù phần máy chủ này còn thiếu, để ba máy chủ dự phòng lẫn nhau.
+      // Hỏi các máy đang mở để lấy hàng chờ hiện tại (có máy chủ công cộng không lưu lại dữ liệu cũ).
+      const da = c._da = new Map();
+      c.publish(GOC + 'hoi', MAY, { qos: 1 });
       setTimeout(() => {
-        KHO.forEach(r => { if (c.connected && !((da.get(r.id) || 0) >= r.v)) phat(c, r); });
-        ketNoi.sanSang = true; baoDoi();
-      }, 1200);
+        KHO.forEach(r => { if (c.connected && (LA_NHAN_VIEN || cuaMay.has(r.id)) && !((da.get(r.id) || 0) >= r.v)) phat(c, r); });
+        if (da.size) xong();
+      }, 1500);
+      setTimeout(xong, 5000);
     }));
     c.on('close', dem);
     c.on('error', () => {});
-    c.on('message', (_, m) => { try { const r = JSON.parse(m.toString()); c._da?.set(r.id, r.v); nhan(r); } catch {} });
+    c.on('message', (tp, m) => {
+      const muc = tp.slice(GOC.length), chu = m.toString();
+      if (muc === 'hoi') { if (LA_NHAN_VIEN && chu !== MAY) c.publish(GOC + 'tra', JSON.stringify([...KHO.values()]), { qos: 1 }); return; }
+      try {
+        const ds = JSON.parse(chu);
+        for (const r of muc === 'tra' ? ds : [ds]) { c._da?.set(r.id, r.v); nhan(r); }
+        if (muc === 'tra') xong();
+      } catch {}
+    });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) khach.forEach(c => !c.connected && c.reconnect()); });
 }

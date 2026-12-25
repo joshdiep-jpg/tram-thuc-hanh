@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Bảng gọi số (bản trình diễn)</title><link rel="stylesheet" href="style.css">
+<title>Bảng gọi số (bản trình diễn)</title><link rel="stylesheet" href="style.css?v=2">
 <style>
 body{background:var(--xanh2);color:#fff;min-height:100vh;display:flex;flex-direction:column}
 .tren{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,21vw,360px);flex:1}
@@ -21,7 +21,7 @@ body{background:var(--xanh2);color:#fff;min-height:100vh;display:flex;flex-direc
 <div class="tren"><section id="moi" aria-live="polite"></section><aside class="qr"><h2>Quét mã để lấy số</h2><div id="qr"></div>Người bệnh không có điện thoại thông minh xin báo nhân viên để được lấy số giúp.</aside></div>
 <section id="luoi"></section>
 <div class="chan"><span class="mang"></span><span id="giong"></span><button class="day" id="am">Bật chuông và giọng đọc</button></div>
-<script src="lib/mqtt-5.14.1.min.js"></script><script src="lib/qrcode-1.4.4.js"></script><script src="app.js"></script>
+<script src="lib/mqtt-5.14.1.min.js"></script><script src="lib/qrcode-1.4.4.js"></script><script src="app.js?v=2"></script>
 <script>
 {
 trangThaiMang($('.mang')); veQR($('#qr'), URL_LAY_SO);
